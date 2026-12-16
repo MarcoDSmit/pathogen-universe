@@ -28,3 +28,9 @@ Pushing to `main` runs these checks and deploys `dist` to GitHub Pages. The Vite
 This repository contains the application and its current curated data. Raw Sanford captures, downloaded full texts, and the evidence review workspace remain outside this public repository. Source identifiers and references remain attached to the published data; local XML paths are represented by filenames.
 
 Clinical content remains subject to human appraisal and approval. Deployment does not approve pending claims. The atlas is an educational research project and does not replace clinical judgement or current prescribing guidance.
+
+## Depth atlas
+
+The bacterial region and genus charts use a browser-native 2.5D map, with projected navigation plates, raised beacons, local star patterns and layered routes. Chart positions and distances are decorative, not phylogenetic relationships. Zoom and a compact accessible index provide alternate navigation. Species records, clinical/taxonomic grouping and reserve indexes keep their existing data and review status.
+
+The separate private evidence workbench now supports offline expansion of the original Sanford captures. Source text and review packets stay outside this public repository. New extraction does not approve or publish clinical claims.

@@ -5,6 +5,7 @@ import {antibioticName,Classification,Genus,groups,Organism,organisms,regimens,s
 import './style.css';
 import {getSkyPattern,getLabMotif} from './constellations';
 import {AtlasArtworkMap,hasDrawnConstellations} from './AtlasArtworkMap';
+import {DepthAtlas} from './DepthAtlas';
 import {splitFeaturedSpecies,sanfordCoverage,isMaldiClaimMatched,isManuallyFeatured,getEucastLabel,getEucastTriage} from './priorities';
 import {galaxies,getSectors,getClusters,getCluster,getClusterFor,getClusterOrganisms,countGalaxy,searchOrganisms,findOrganism} from './catalog';
 import sanford from './data/sanford.json';
@@ -56,9 +57,15 @@ function GalaxyMap({onSelect}:{onSelect:(id:Galaxy)=>void}){
       <text y={i===0?141:112} className="galaxy-name" textAnchor="middle">{galaxy.name}</text>
       <text y={i===0?162:131} className="galaxy-subtitle" textAnchor="middle">{`${countGalaxy(galaxy.id)} ENTRIES`}</text>
     </g>})}
-  </svg><p className="map-bottom-note">Four galaxies · 2,241 provisional organism records · All galaxies available</p></div>
+  </svg><p className="map-bottom-note">Four galaxies · {release.total_entries.toLocaleString()} provisional organism records · All galaxies available</p></div>
 }
-function SectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classification;galaxy:Galaxy;onSelect:(id:string)=>void;motion:boolean;speed:Speed}){
+function SectorMap(props:{mode:Classification;galaxy:Galaxy;onSelect:(id:string)=>void;motion:boolean;speed:Speed}){
+ if(props.galaxy!=='bacteria')return <OrbitalSectorMap {...props}/>;
+ const entries=getSectors(props.galaxy,props.mode).map(s=>{const featured=getClusters(props.galaxy,props.mode,s.id).filter(c=>splitFeaturedSpecies(getClusterOrganisms(c.id)).featured.length>0).length;
+ return {id:s.id,name:s.name,detail:`${featured} mapped genera · ${s.count} in catalogue`,color:s.color,count:featured};});
+ return <DepthAtlas key={props.mode} entries={entries} title="The bacterial atlas" subtitle={props.mode==='clinical'?'Six clinical regions. A library of human infection.':'Explore the recorded taxonomy by genus.'} onSelect={props.onSelect} motion={props.motion}/>;
+}
+function OrbitalSectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classification;galaxy:Galaxy;onSelect:(id:string)=>void;motion:boolean;speed:Speed}){
  const sectors=getSectors(galaxy,mode);
  const [time,setTime]=useState(0);
  useEffect(()=>{
@@ -111,7 +118,7 @@ function SectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classification;gala
         <text x={x} y={y+86} className="sector-subtitle" textAnchor="middle">{visibleCount} featured · {s.count} total</text>
       </g>
     })}
-  </svg><p className="map-bottom-note">Select a sector orbit to reveal the constellation map on a single page · {motion?'Sector motion follows your orbital setting':'Sector motion is paused'}{mode==='taxonomic'?' · Taxonomic assignments are provisional navigation metadata':''}</p></div>
+  </svg><p className="map-bottom-note">Select a sector to reveal the constellation map on a single page · {motion?'Sector motion follows your orbital setting':'Sector motion is paused'}{mode==='taxonomic'?' · Taxonomic assignments are provisional navigation metadata':''}</p></div>
 }
 
 function LabArtwork({sectorId,height}:{sectorId:string;height:number}){
@@ -177,6 +184,7 @@ function GeneratedGenusMap({genera,onSelect,mode,sectorId,dimmedIds}:{genera:Gen
 }
 
 function GenusMap({genera,onSelect,mode,sectorId,dimmedIds}:{genera:Genus[];onSelect:(id:string)=>void;mode:Classification;sectorId:string;dimmedIds:ReadonlySet<string>}){
+  if(genera[0]?.id.startsWith('bacteria--'))return <DepthAtlas key={sectorId+mode} entries={genera.map(g=>{const n=splitFeaturedSpecies(getClusterOrganisms(g.id)).featured.length;return {id:g.id,name:g.name,detail:`${n} Sanford-listed ${n===1?'organism':'organisms'}`,color:'#8ed6d0',count:n}})} title={mode==='clinical'?'Clinical constellations':'Genus chart'} subtitle="Choose a destination to explore its organism records." onSelect={onSelect}/>;
   if(mode==='clinical'&&hasDrawnConstellations(sectorId))return <AtlasArtworkMap genera={genera} sectorId={sectorId} onSelect={onSelect} dimmedIds={dimmedIds}/>;
   return <GeneratedGenusMap genera={genera} onSelect={onSelect} mode={mode} sectorId={sectorId} dimmedIds={dimmedIds}/>;
 }
