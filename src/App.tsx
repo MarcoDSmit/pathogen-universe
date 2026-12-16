@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import type {KeyboardEvent} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,ChevronRight,Compass,FlaskConical,Gauge,HelpCircle,Info,Microscope,Orbit,Pause,Play,Rocket,Satellite,Search,Settings2,ShieldAlert,X} from 'lucide-react';
 import {antibioticName,Classification,Genus,groups,Organism,organisms,regimens,speciesShortName,syndromeName,Tab} from './atlas';
@@ -31,33 +31,9 @@ function SVGDefs(){return <defs>
   <filter id="nebulaBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>}
 
-// Artwork is original SVG. These shapes are illustrative silhouettes, not taxonomy.
-function GalaxyArt({kind}:{kind:Galaxy}){
-  if(kind==='bacteria')return <g><ellipse rx="104" ry="63" fill="#57bdb6" opacity=".13" filter="url(#nebulaBlur)"/><ellipse rx="96" ry="50" fill="none" stroke="#96d7c7" strokeWidth="2" opacity=".67" transform="rotate(-24)"/><ellipse rx="75" ry="34" fill="#84c5bb" opacity=".12" transform="rotate(-24)"/>
-    {Array.from({length:68},(_,i)=>{const a=i*2.399,rad=Math.sqrt((i+1)/69)*82;return <circle key={i} cx={Math.cos(a)*rad} cy={Math.sin(a)*rad*.55} r={i%8===0?2.1:1.15} fill={i%3===0?'#f2d4a4':'#9bdcd1'} transform="rotate(-24)" opacity=".9"/>})}
-    <path d="M89 20 C120 -3 113 59 159 39 S192 68 175 82" fill="none" stroke="#77b9ac" strokeWidth="2" opacity=".65" strokeLinecap="round" strokeDasharray="4 8"/>
-  </g>;
-  if(kind==='viruses')return <g><circle r="72" fill="#69b5cf" opacity=".15" filter="url(#nebulaBlur)"/><circle r="55" fill="none" stroke="#8fcfe2" strokeWidth="2" opacity=".7"/>
-    {Array.from({length:16},(_,i)=>{return <g key={i} transform={`rotate(${i*22.5})`}><path d="M0 -54V-77" stroke="#83d1e5" strokeWidth="2" opacity=".76"/><circle cx="0" cy="-78" r="4.2" fill="#91dce9" opacity=".85"/></g>})}
-    {Array.from({length:44},(_,i)=>{const a=i*2.399,r=Math.sqrt((i+1)/44)*48;return <circle key={i} cx={Math.cos(a)*r} cy={Math.sin(a)*r} r={i%6===0?2.5:1.2} fill="#b3ebfa" opacity=".77"/>})}
-  </g>;
-  if(kind==='fungi')return <g><path d="M-84 1 Q-78 -76 0 -84 Q78 -76 84 1 Q42 24 0 18 Q-42 24 -84 1Z" fill="#b890c8" opacity=".14" stroke="#c2a4dc" strokeWidth="2"/><path d="M-21 19L-27 88 Q0 104 27 88 L21 19" fill="#a0bace" opacity=".13" stroke="#c2a4dc" strokeWidth="2"/>
-    {Array.from({length:74},(_,i)=>{const x=((i*41)%165)-82,cap=((i*71)%100)<65;const y=cap ? -Math.sin(Math.acos(Math.min(Math.abs(x)/85,1)))*70+((i%7)*8):20+((i*27)%68);return <circle key={i} cx={cap?x:x*.28} cy={y} r={i%9===0?2.2:1} fill={i%3===0?'#f1c6a2':'#d8b9e7'} opacity=".8"/>})}
-  </g>;
-  return <g>{[-55,55].map((cx,j)=><g key={j} transform={`translate(${cx} 0)`}>{Array.from({length:95},(_,i)=>{const t=i*.19,r=i*.77;return <circle key={i} cx={Math.cos(t+j*2.2)*r} cy={Math.sin(t+j*2.2)*r*.76} r={i%8===0?2.1:1.05} fill={j===0?'#90d1a9':'#b6a3e6'} opacity={.25+.72*(i/95)}/>})}<circle r="8" fill={j===0?'#9be3bd':'#cfb8f9'}/></g>)}</g>
-}
 function GalaxyMap({onSelect}:{onSelect:(id:Galaxy)=>void}){
-  const spots=[{x:290,y:305,scale:1.35},{x:785,y:175,scale:.80},{x:815,y:460,scale:.76},{x:480,y:485,scale:.78}];
-  return <div className="map-shell"><svg className="atlas-svg" viewBox="0 0 1080 670" role="group" aria-label="Map of pathogen galaxies"><SVGDefs/>
-    <ellipse cx="540" cy="335" rx="450" ry="258" className="chart-orbit" transform="rotate(-10 540 335)"/>
-    <path d="M290 305 Q535 130 785 175 M290 305 Q600 345 815 460 M290 305 Q365 410 480 485" className="chart-connection"/>
-    {GALAXIES.map((galaxy,i)=>{const p=spots[i];return <g key={galaxy.id} className={`galaxy-node ${galaxy.ready?'is-ready':'is-disabled'}`} transform={`translate(${p.x} ${p.y})`} role={galaxy.ready?'button':'group'} tabIndex={galaxy.ready?0:undefined} onClick={()=>galaxy.ready&&onSelect(galaxy.id)} onKeyDown={galaxy.ready?makeKey(()=>onSelect(galaxy.id)):undefined} aria-label={`${galaxy.name}: ${galaxy.ready?'Enter galaxy':'Coming later'}`}>
-      <g transform={`scale(${p.scale})`}><GalaxyArt kind={galaxy.id}/></g>
-      <circle r={i===0?133:96} fill="transparent"/>
-      <text y={i===0?141:112} className="galaxy-name" textAnchor="middle">{galaxy.name}</text>
-      <text y={i===0?162:131} className="galaxy-subtitle" textAnchor="middle">{`${countGalaxy(galaxy.id)} ENTRIES`}</text>
-    </g>})}
-  </svg><p className="map-bottom-note">Four galaxies · {release.total_entries.toLocaleString()} provisional organism records · All galaxies available</p></div>
+ const entries=GALAXIES.map(g=>({id:g.id,name:g.name,detail:`${countGalaxy(g.id).toLocaleString()} organism records`,color:g.accent,count:0}));
+ return <DepthAtlas variant="galaxy" entries={entries} title="The pathogen galaxies" subtitle="Four domains of the library. Choose a galaxy to explore." onSelect={id=>onSelect(id as Galaxy)}/>;
 }
 function SectorMap(props:{mode:Classification;galaxy:Galaxy;onSelect:(id:string)=>void;motion:boolean;speed:Speed}){
  if(props.galaxy!=='bacteria')return <OrbitalSectorMap {...props}/>;
@@ -189,70 +165,15 @@ function GenusMap({genera,onSelect,mode,sectorId,dimmedIds}:{genera:Genus[];onSe
   return <GeneratedGenusMap genera={genera} onSelect={onSelect} mode={mode} sectorId={sectorId} dimmedIds={dimmedIds}/>;
 }
 
-function useOrbitalClock(running:boolean){
- const [elapsed,setElapsed]=useState(0);
- const elapsedRef=useRef(0);
- useEffect(()=>{
-  if(!running)return;
-  let raf=0,last=0,lastRender=0;
-  const tick=(now:number)=>{
-   if(last)elapsedRef.current+=Math.min(now-last,250);
-   last=now;
-   if(now-lastRender>=33){setElapsed(elapsedRef.current);lastRender=now}
-   raf=requestAnimationFrame(tick);
-  };
-  raf=requestAnimationFrame(tick);
-  return()=>cancelAnimationFrame(raf);
- },[running]);
- return elapsed;
-}
-function SystemMap({species,systemName,selected,extraCount,rareSelected,onSelect,onOpenExtra,onCategory,motion,speed}:{species:Organism[];systemName:string;selected:Organism|null;extraCount:number;rareSelected:Organism|null;onSelect:(id:string)=>void;onOpenExtra:()=>void;onCategory:(tab:Tab)=>void;motion:boolean;speed:Speed}){
- const [hovered,setHovered]=useState<string|null>(null);
- const elapsed=useOrbitalClock(motion&&!selected&&!hovered);
- const planets=useMemo(()=>species.map((org,i)=>{
-   const ring=i<4?0:i<10?1:2;
-   const ordinal=ring===0?i:ring===1?i-4:i-10;
-   const capacity=ring===0?Math.min(species.length,4):ring===1?Math.min(Math.max(species.length-4,0),6):Math.max(species.length-10,0);
-   return {s:org,r:[125,204,275][ring],period:680+ring*230,angle:((ordinal+.2*ring)*2*Math.PI)/Math.max(1,capacity)-Math.PI/2,size:ring===0?15:ring===1?12:10.5,paint:['bacterialPlanet','tealPlanet','coralPlanet','goldPlanet'][i%4]};
- }),[species]);
- const loc=(p:typeof planets[number])=>{const a=p.angle+(elapsed/(p.period*(speed==='normal'?.65:1)*1000))*2*Math.PI;return {x:480+Math.cos(a)*p.r,y:360+Math.sin(a)*p.r*.82}};
- const chosen=planets.find(p=>p.s.id===selected?.id);
- const rareCoords={x:850,y:245};
- const coords=rareSelected?rareCoords:chosen?loc(chosen):null;
- const categories:{id:Tab;label:string;angle:number;color:string}[]=[{id:'clinical',label:'Syndromes',angle:-2.35,color:'#e6a57c'},{id:'treatment',label:'Treatment',angle:-.78,color:'#eebc70'},{id:'diagnostics',label:'Diagnostics',angle:.78,color:'#88d7ce'},{id:'virulence',label:'Virulence',angle:2.35,color:'#c6aaed'}];
- return <div className="system-scroll"><svg className="system-svg" viewBox="0 0 1030 765" role="group" aria-label={`${systemName}: ${species.length} featured species and ${extraCount} more in an eccentric outer orbit`}><SVGDefs/>
-    {Array.from(new Set(planets.map(p=>p.r))).map(r=><ellipse key={`orb-${r}`} cx="480" cy="360" rx={r} ry={r*.82} className="chart-orbit system-orbit"/>)}
-    {extraCount>0&&<ellipse cx="480" cy="360" rx="485" ry="260" className="chart-orbit pluto-orbit" transform="rotate(-24 480 360)"/>}
-    <circle cx="480" cy="360" r="84" fill="#edb16e" opacity=".10" filter="url(#planetGlow)"/>
-    <circle cx="480" cy="360" r="38" fill="url(#stellarSun)"/><circle cx="469" cy="348" r="10" fill="#fff1bc" opacity=".21"/>
-    <text x="480" y="423" className="star-label" textAnchor="middle">{systemName}</text>
-    {planets.map(p=>{const {x,y}=loc(p),active=selected?.id===p.s.id;return <g key={p.s.id} className={`species-node ${active?'is-selected':''}`} role="button" tabIndex={0} aria-label={`Open ${p.s.scientificName}`} onMouseEnter={()=>setHovered(p.s.id)} onMouseLeave={()=>setHovered(null)} onClick={()=>onSelect(p.s.id)} onKeyDown={makeKey(()=>onSelect(p.s.id))}>
-      <title>{p.s.scientificName}</title>
-      {active&&<circle cx={x} cy={y} r={p.size+9} fill="none" stroke="#f2d4a0" strokeWidth="1.2" strokeDasharray="3 4"/>}
-      <circle cx={x} cy={y} r="29" fill="transparent"/><circle cx={x} cy={y} r={p.size} fill={`url(#${p.paint})`} stroke={active?'#ffffff':'#b7bed4'} strokeWidth={active?2:0.7}/>
-      <ellipse cx={x-3} cy={y-4} rx="3" ry="2" fill="#ffffff" opacity=".16"/>
-      <text x={x} y={y+p.size+17} className="species-label" textAnchor="middle">{speciesShortName(p.s.scientificName)}</text>
-    </g>})}
-    {extraCount>0&&<g className="pluto-node" role="button" tabIndex={0} aria-label={`Open ${extraCount} additional species in the outer orbit`} onClick={onOpenExtra} onKeyDown={makeKey(onOpenExtra)}>
-      <title>{extraCount} additional species retained in the complete catalog</title>
-      <circle cx={rareCoords.x} cy={rareCoords.y} r="42" fill="#7a88b2" opacity=".12" filter="url(#planetGlow)"/>
-      <circle cx={rareCoords.x} cy={rareCoords.y} r="25" fill="transparent" stroke="#a9a1d8" strokeDasharray="2 5"/>
-      <circle cx={rareCoords.x} cy={rareCoords.y} r="13" fill="url(#bacterialPlanet)" stroke="#d9c7ef" strokeWidth="1"/>
-      <circle cx={rareCoords.x} cy={rareCoords.y} r="39" fill="transparent"/>
-      <text x={rareCoords.x} y={rareCoords.y+51} className="pluto-title" textAnchor="middle">THE OUTER ORBIT</text>
-      <text x={rareCoords.x} y={rareCoords.y+67} className="pluto-subtitle" textAnchor="middle">+{extraCount} additional worlds</text>
-    </g>}
-    {rareSelected&&<g className="species-node is-selected" role="button" tabIndex={0} aria-label={`Selected outer-orbit species ${rareSelected.scientificName}`} onClick={onOpenExtra} onKeyDown={makeKey(onOpenExtra)}>
-      <circle cx="915" cy="177" r="12" fill="url(#coralPlanet)" stroke="#ffffff" strokeWidth="1.5"/>
-      <text x="915" y="165" className="species-label" textAnchor="middle">{speciesShortName(rareSelected.scientificName)}</text>
-    </g>}
-    {coords&&categories.map(c=>{const anchorX=rareSelected?915:coords.x,anchorY=rareSelected?177:coords.y;const x=anchorX+Math.cos(c.angle)*58,y=anchorY+Math.sin(c.angle)*58;return <g key={c.id} className="object-node" role="button" tabIndex={0} aria-label={`Open ${c.label} for ${selected?.scientificName}`} onClick={()=>onCategory(c.id)} onKeyDown={makeKey(()=>onCategory(c.id))}>
-      <g className={`reference-floater ${!motion?'reference-still':''}`} style={{animationDelay:`${categories.indexOf(c)*-2.4}s`}}><circle cx={x} cy={y} r="19" fill="#1d3744" stroke={c.color} strokeWidth="1.4"/>
-        {c.id==='treatment'?<Rocket x={x-10} y={y-10} width={20} height={20} color={c.color}/>:c.id==='virulence'?<Satellite x={x-10} y={y-10} width={20} height={20} color={c.color}/>:c.id==='diagnostics'?<Microscope x={x-10} y={y-10} width={20} height={20} color={c.color}/>:<BookOpen x={x-10} y={y-10} width={20} height={20} color={c.color}/>}
-        <circle cx={x} cy={y} r="25" fill="transparent"/><text x={x} y={y+(Math.sin(c.angle)>0?35:-30)} textAnchor="middle" className="object-label">{c.label}</text>
-      </g>
-    </g>})}
-  </svg></div>
+function SystemMap({species,systemName,selected,extraCount,rareSelected,onSelect,onOpenExtra,onCategory,motion}:{species:Organism[];systemName:string;selected:Organism|null;extraCount:number;rareSelected:Organism|null;onSelect:(id:string)=>void;onOpenExtra:()=>void;onCategory:(tab:Tab)=>void;motion:boolean;speed:Speed}){
+ const palette=['#d9b67d','#8ed6d0','#b9a2d4','#df9c88'];
+ const shown=rareSelected&&!species.some(o=>o.id===rareSelected.id)?[...species,rareSelected]:species;
+ const entries=shown.map((org,i)=>({id:org.id,name:speciesShortName(org.scientificName),accessibleName:org.scientificName,detail:org.id===rareSelected?.id?'Reserve reference':'Organism reference',color:palette[i%palette.length],count:0}));
+ if(extraCount>0)entries.push({id:'__reserve__',name:'Reserve worlds',accessibleName:'Reserve species index',detail:`${extraCount} additional records`,color:'#8a98ab',count:0});
+ const categories:{id:Tab;name:string}[]=[{id:'clinical',name:'Syndromes'},{id:'diagnostics',name:'Diagnostics'},{id:'virulence',name:'Virulence'},{id:'treatment',name:'Treatment'}];
+ return <div className="deco-system"><DepthAtlas key={systemName} variant="planet" entries={entries} title={`${systemName} worlds`} subtitle="Select a faceted world to open its clinical reference." onSelect={id=>id==='__reserve__'?onOpenExtra():onSelect(id)} motion={motion} selectedId={selected?.id}/>
+  {selected&&<nav className="deco-reference-dock" aria-label={`Reference sections for ${selected.scientificName}`}><strong>{selected.scientificName}</strong><div>{categories.map(c=><button key={c.id} onClick={()=>onCategory(c.id)}>{c.name}</button>)}</div></nav>}
+ </div>;
 }
 function OuterOrbitTable({entries,mode,onChoose,onClose}:{entries:Organism[];mode:Classification;onChoose:(id:string)=>void;onClose:()=>void}){
  const [filter,setFilter]=useState('');
@@ -396,7 +317,7 @@ function App(){
  const heading=level==='universe'?{eyebrow:'LEVEL 01 · CARTOGRAPHY',title:'Choose a galaxy.',description:`Four domains of the atlas · ${release.total_entries.toLocaleString()} records including legacy additions.`}:
    level==='galaxy'?{eyebrow:`LEVEL 02 · ${galaxyLabel.toUpperCase()} GALAXY`,title:'Choose a sector.',description:mode==='clinical'?'Explore organisms through clinical and chapter-based groupings.':'Explore recorded taxonomic names. Unverified branches remain provisional.'}:
    level==='sector'?{eyebrow:'LEVEL 03 · CONSTELLATION',title:currentSector?.name||'Constellation map',description:`${visibleClusters.length} constellations · ${unprioritisedClusters.length} genera in the reserve index.`}:
-   {eyebrow:'LEVEL 04 · SOLAR SYSTEM',title:`${selectedCluster?.name||'Unknown'} system`,description:`${visibleSpecies.length} featured planets${outerSpecies.length?` · ${outerSpecies.length} in the reserve index`:''} · ${allSpecies.length} total entries.`};
+   {eyebrow:'LEVEL 04 · ORGANISM WORLDS',title:`${selectedCluster?.name||'Unknown'} system`,description:`${visibleSpecies.length} featured planets${outerSpecies.length?` · ${outerSpecies.length} in the reserve index`:''} · ${allSpecies.length} total entries.`};
  return <div className={`app depth-${level}`}><Backdrop/>
    <header className="topbar"><button className="brand" onClick={()=>goto('intro')} aria-label="Pathogen Universe home"><Orbit size={22}/><span>PATHOGEN <b>UNIVERSE</b></span><small>ATLAS / 0.5.6</small></button>
      <div className="top-controls"><a className="technical-link" href={`${import.meta.env.BASE_URL}technical/`} target="_blank" rel="noopener noreferrer" title="Open evidence register and reference archive"><BookOpen size={16}/> Technical Stuff</a><a className="technical-link" href={`${import.meta.env.BASE_URL}technical/sanford/`}>Sanford Guide</a><div className="mode-switch" aria-label="Choose classification system"><button className={mode==='clinical'?'active':''} onClick={()=>changeMode('clinical')} aria-pressed={mode==='clinical'}>Clinical</button><button className={mode==='taxonomic'?'active':''} onClick={()=>changeMode('taxonomic')} aria-pressed={mode==='taxonomic'}>Taxonomic</button></div><button className="top-icon" onClick={()=>{setShowHelp(!showHelp);setShowSettings(false)}} aria-label="Show navigation guide" title="How to explore"><HelpCircle size={18}/></button><button className={`top-icon ${showSettings?'active':''}`} onClick={()=>{setShowSettings(!showSettings);setShowHelp(false)}} aria-label="Open display settings" title="Display settings"><Settings2 size={19}/></button></div>
@@ -406,10 +327,10 @@ function App(){
      {level==='universe'&&<GalaxyMap onSelect={chooseGalaxy}/>}
      {level==='galaxy'&&<SectorMap mode={mode} galaxy={galaxy} motion={motion} speed={speed} onSelect={chooseSector}/>}
      {level==='sector'&&<><GenusMap genera={visibleClusters} onSelect={openCluster} mode={mode} sectorId={sectorId} dimmedIds={new Set<string>()}/>{unprioritisedClusters.length>0&&<div className="sector-archive-entry"><div><strong>{unprioritisedClusters.length} additional genera retained</strong><span>Browse these genera and their species in the reserve index.</span></div><button className="secondary-button" onClick={()=>setSectorArchiveOpen(v=>!v)} aria-expanded={sectorArchiveOpen}>{sectorArchiveOpen?'Close archive':'Open reserve genus index'} <ChevronRight size={16}/></button></div>}{sectorArchiveOpen&&unprioritisedClusters.length>0&&<SectorArchive genera={unprioritisedClusters} onOpen={openArchivedCluster}/>}</>}
-     {level==='system'&&(allSpecies.length>0?<><div className={`system-stage ${selected?'with-panel':''}`}>{(visibleSpecies.length>0||galaxy!=='bacteria')&&<SystemMap species={visibleSpecies} systemName={selectedCluster?.name||'Organism'} selected={selected} extraCount={galaxy==='bacteria'?0:outerSpecies.length} rareSelected={rareSelected} onSelect={visit} onOpenExtra={()=>{setSelected(null);setOuterOpen(true)}} onCategory={t=>setTab(t)} motion={motion} speed={speed}/>}<div className="map-legend"><span>◉ Genus star</span><span>● {galaxy==='bacteria'?'Sanford-listed':'Up to 15'} featured planets</span>{galaxy!=='bacteria'&&<span>◌ Eccentric outer orbit opens other species</span>}<span>{motion?'⟳ Slow orbital motion':'Ⅱ Orbital motion paused'}</span></div>{galaxy==='bacteria'&&outerSpecies.length>0&&!outerOpen&&<button className="secondary-button" onClick={()=>setOuterOpen(true)}>Open reserve species index ({outerSpecies.length})</button>}{outerOpen&&outerSpecies.length>0&&<OuterOrbitTable key={clusterId} entries={outerSpecies} mode={mode} onChoose={visit} onClose={()=>setOuterOpen(false)}/>}</div></>:<div className="empty-system"><div className="empty-star"/><h2>No organism records in this constellation.</h2><button className="secondary-button" onClick={()=>goto('sector')}><ArrowLeft size={15}/> Return to constellation</button></div>)}
+     {level==='system'&&(allSpecies.length>0?<><div className={`system-stage ${selected?'with-panel':''}`}>{(visibleSpecies.length>0||galaxy!=='bacteria')&&<SystemMap species={visibleSpecies} systemName={selectedCluster?.name||'Organism'} selected={selected} extraCount={galaxy==='bacteria'?0:outerSpecies.length} rareSelected={rareSelected} onSelect={visit} onOpenExtra={()=>{setSelected(null);setOuterOpen(true)}} onCategory={t=>setTab(t)} motion={motion} speed={speed}/>}<div className="map-legend"><span>Faceted worlds open organism records</span><span>{galaxy==='bacteria'?'Sanford-listed':'Up to 15'} featured planets</span>{galaxy!=='bacteria'&&<span>Reserve worlds open additional species</span>}<span>{motion?'Ambient light on':'Ambient light paused'}</span></div>{galaxy==='bacteria'&&outerSpecies.length>0&&!outerOpen&&<button className="secondary-button" onClick={()=>setOuterOpen(true)}>Open reserve species index ({outerSpecies.length})</button>}{outerOpen&&outerSpecies.length>0&&<OuterOrbitTable key={clusterId} entries={outerSpecies} mode={mode} onChoose={visit} onClose={()=>setOuterOpen(false)}/>}</div></>:<div className="empty-system"><div className="empty-star"/><h2>No organism records in this constellation.</h2><button className="secondary-button" onClick={()=>goto('sector')}><ArrowLeft size={15}/> Return to constellation</button></div>)}
      {selected&&level==='system'&&<Details organism={selected} mode={mode} tab={tab} onTab={setTab} onClose={()=>setSelected(null)}/>}
    </main>}
-   {showSettings&&<div className="floating-menu settings-menu" role="dialog" aria-label="Display settings"><div className="menu-title"><h2>Display settings</h2><button className="icon-button" onClick={()=>setShowSettings(false)} aria-label="Close settings"><X size={17}/></button></div><label className="toggle-line"><span><strong>Orbital movement</strong><small>Animate sector and species orbits slowly</small></span><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/></label><div className="setting-group"><span>Orbital speed</span><div className="speed-picker"><button disabled={!motion} className={speed==='subtle'?'active':''} onClick={()=>setSpeed('subtle')}><Pause size={13}/> Subtle</button><button disabled={!motion} className={speed==='normal'?'active':''} onClick={()=>setSpeed('normal')}><Gauge size={13}/> Normal</button></div></div><p className="settings-note"><Info size={14}/> Orbits are decorative. Reduced-motion preferences are respected by default.</p></div>}
+   {showSettings&&<div className="floating-menu settings-menu" role="dialog" aria-label="Display settings"><div className="menu-title"><h2>Display settings</h2><button className="icon-button" onClick={()=>setShowSettings(false)} aria-label="Close settings"><X size={17}/></button></div><label className="toggle-line"><span><strong>Orbital movement</strong><small>Animate ambient chart lights and other celestial views</small></span><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)}/></label><div className="setting-group"><span>Orbital speed</span><div className="speed-picker"><button disabled={!motion} className={speed==='subtle'?'active':''} onClick={()=>setSpeed('subtle')}><Pause size={13}/> Subtle</button><button disabled={!motion} className={speed==='normal'?'active':''} onClick={()=>setSpeed('normal')}><Gauge size={13}/> Normal</button></div></div><p className="settings-note"><Info size={14}/> Orbits are decorative. Reduced-motion preferences are respected by default.</p></div>}
    {showHelp&&<div className="floating-menu help-menu" role="dialog" aria-label="Navigation tutorial"><div className="menu-title"><h2><Compass size={19}/> How to explore</h2><button className="icon-button" onClick={()=>setShowHelp(false)} aria-label="Close tutorial"><X size={17}/></button></div><ol><li>Select any galaxy.</li><li>Choose a clinical or taxonomy sector.</li><li>Visit a constellation star (clinical group or recorded genus).</li><li>Select an organism planet and information category.</li></ol><p>Bacterial constellation maps show species named in the Sanford Guide imports. Use the reserve index or global search for other bacteria.</p><p className="settings-note">{hint}</p></div>}
    <footer className="footer"><span>PATHOGEN UNIVERSE · ILLUSTRATED CONSTELLATIONS v0.5.6</span><span><FlaskConical size={13}/> {release.total_entries.toLocaleString()} records · Taxonomy/clinical review incomplete</span><span><Play size={12}/> {motion?'Motion on':'Motion off'}</span></footer>
  </div>

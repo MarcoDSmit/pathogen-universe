@@ -34,3 +34,5 @@ Clinical content remains subject to human appraisal and approval. Deployment doe
 The bacterial region and genus charts use a browser-native 2.5D map, with projected navigation plates, raised beacons, local star patterns and layered routes. Chart positions and distances are decorative, not phylogenetic relationships. Zoom and a compact accessible index provide alternate navigation. Species records, clinical/taxonomic grouping and reserve indexes keep their existing data and review status.
 
 The separate private evidence workbench now supports offline expansion of the original Sanford captures. Source text and review packets stay outside this public repository. New extraction does not approve or publish clinical claims.
+
+The galaxy gateways and organism worlds use coordinated Art Deco geometry: stepped frames, architectural spires and faceted worlds. Organism selection, reference categories, search and reserve access remain available. No pending clinical proposal enters the public data through a design deployment.
