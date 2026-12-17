@@ -29,10 +29,8 @@ This repository contains the application and its current curated data. Raw Sanfo
 
 Clinical content remains subject to human appraisal and approval. Deployment does not approve pending claims. The atlas is an educational research project and does not replace clinical judgement or current prescribing guidance.
 
-## Depth atlas
+## Visual navigation
 
-The bacterial region and genus charts use a browser-native 2.5D map, with projected navigation plates, raised beacons, local star patterns and layered routes. Chart positions and distances are decorative, not phylogenetic relationships. Zoom and a compact accessible index provide alternate navigation. Species records, clinical/taxonomic grouping and reserve indexes keep their existing data and review status.
+The original illustrated galaxies and orbital systems are restored. Art Deco facets give the central stars and organism planets a consistent treatment, while their positions follow orbits rather than a grid. The earlier cluster illustrations remain provisional pending selection of a new cluster design.
 
-The separate private evidence workbench now supports offline expansion of the original Sanford captures. Source text and review packets stay outside this public repository. New extraction does not approve or publish clinical claims.
-
-The galaxy gateways and organism worlds use coordinated Art Deco geometry: stepped frames, architectural spires and faceted worlds. Organism selection, reference categories, search and reserve access remain available. No pending clinical proposal enters the public data through a design deployment.
+The reference panel fills the viewport on desktop, with a persistent header and a separately scrolling body. Smaller screens use a bottom sheet. Clinical records and approval status are unchanged by visual changes.
