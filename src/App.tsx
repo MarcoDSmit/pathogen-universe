@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowRight,BookOpen,ChevronRight,Compass,FlaskConical,Gauge,He
 import {antibioticName,Classification,Genus,groups,Organism,organisms,regimens,speciesShortName,syndromeName,Tab} from './atlas';
 import './style.css';
 import {StellarStream} from './StellarStream';
+import {GalaxyBackdrop,CelestialCredit} from './CelestialBackgrounds';
 import {splitFeaturedSpecies,sanfordCoverage,isMaldiClaimMatched,isManuallyFeatured,getEucastLabel,getEucastTriage} from './priorities';
 import {galaxies,getSectors,getClusters,getCluster,getClusterFor,getClusterOrganisms,countGalaxy,searchOrganisms,findOrganism} from './catalog';
 import sanford from './data/sanford.json';
@@ -46,7 +47,7 @@ function GalaxyArt({kind}:{kind:Galaxy}){
 }
 function GalaxyMap({onSelect}:{onSelect:(id:Galaxy)=>void}){
   const spots=[{x:290,y:305,scale:1.35},{x:785,y:175,scale:.80},{x:815,y:460,scale:.76},{x:480,y:485,scale:.78}];
-  return <div className="map-shell"><svg className="atlas-svg" viewBox="0 0 1080 670" role="group" aria-label="Map of pathogen galaxies"><SVGDefs/>
+  return <div className="map-shell"><svg className="atlas-svg" viewBox="0 0 1080 670" role="group" aria-label="Map of pathogen galaxies"><SVGDefs/><GalaxyBackdrop height={670}/>
     <ellipse cx="540" cy="335" rx="450" ry="258" className="chart-orbit" transform="rotate(-10 540 335)"/>
     <path d="M290 305 Q535 130 785 175 M290 305 Q600 345 815 460 M290 305 Q365 410 480 485" className="chart-connection"/>
     {GALAXIES.map((galaxy,i)=>{const p=spots[i];return <g key={galaxy.id} className={`galaxy-node ${galaxy.ready?'is-ready':'is-disabled'}`} transform={`translate(${p.x} ${p.y})`} role={galaxy.ready?'button':'group'} tabIndex={galaxy.ready?0:undefined} onClick={()=>galaxy.ready&&onSelect(galaxy.id)} onKeyDown={galaxy.ready?makeKey(()=>onSelect(galaxy.id)):undefined} aria-label={`${galaxy.name}: ${galaxy.ready?'Enter galaxy':'Coming later'}`}>
@@ -55,7 +56,7 @@ function GalaxyMap({onSelect}:{onSelect:(id:Galaxy)=>void}){
       <text y={i===0?141:112} className="galaxy-name" textAnchor="middle">{galaxy.name}</text>
       <text y={i===0?162:131} className="galaxy-subtitle" textAnchor="middle">{`${countGalaxy(galaxy.id)} ENTRIES`}</text>
     </g>})}
-  </svg><p className="map-bottom-note">Four galaxies · {release.total_entries.toLocaleString()} provisional organism records · All galaxies available</p></div>
+  </svg><p className="map-bottom-note">Four galaxies · {release.total_entries.toLocaleString()} provisional organism records · All galaxies available</p><CelestialCredit/></div>
 }
 function SectorMap(props:{mode:Classification;galaxy:Galaxy;onSelect:(id:string)=>void;motion:boolean;speed:Speed}){
  return <OrbitalSectorMap {...props}/>;
@@ -88,7 +89,7 @@ function OrbitalSectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classificati
   {rx:240,ry:128,base:1.95,period:1240,tilt:-0.12},
   {rx:395,ry:180,base:2.8,period:1540,tilt:0.04}
  ] as const;
- return <div className="map-shell"><svg className="atlas-svg" viewBox="0 0 1080 600" role="group" aria-label={`${mode} map of ${galaxy} sectors`}><SVGDefs/>
+ return <div className="map-shell"><svg className="atlas-svg" viewBox="0 0 1080 600" role="group" aria-label={`${mode} map of ${galaxy} sectors`}><SVGDefs/><GalaxyBackdrop height={600}/>
     <ellipse cx="550" cy="285" rx="460" ry="245" className="chart-orbit" transform="rotate(-14 550 285)"/>
     <ellipse cx="550" cy="285" rx="340" ry="184" className="chart-orbit faint" transform="rotate(22 550 285)"/>
     <circle cx={center.x} cy={center.y} r="62" fill="#5da3a9" opacity=".13" filter="url(#nebulaBlur)"/>
@@ -113,10 +114,10 @@ function OrbitalSectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classificati
         <text x={x} y={y+86} className="sector-subtitle" textAnchor="middle">{visibleCount} featured · {s.count} total</text>
       </g>
     })}
-  </svg><p className="map-bottom-note">Select a sector to reveal the constellation map on a single page · {motion?'Sector motion follows your orbital setting':'Sector motion is paused'}{mode==='taxonomic'?' · Taxonomic assignments are provisional navigation metadata':''}</p></div>
+  </svg><p className="map-bottom-note">Select a sector to reveal the constellation map on a single page · {motion?'Sector motion follows your orbital setting':'Sector motion is paused'}{mode==='taxonomic'?' · Taxonomic assignments are provisional navigation metadata':''}</p><CelestialCredit/></div>
 }
 
-function GenusMap(props:Parameters<typeof StellarStream>[0]){return <StellarStream {...props}/>;}
+function GenusMap(props:Parameters<typeof StellarStream>[0]){return <StellarStream key={props.sectorId} {...props}/>;}
 
 function DecoOrb({x,y,r,paint,star=false}:{x:number;y:number;r:number;paint:string;star?:boolean}){
  const points=Array.from({length:star?16:10},(_,i)=>{const a=i*Math.PI*2/(star?16:10)-Math.PI/2;const radius=star&&i%2?r*.62:r;return [Math.cos(a)*radius,Math.sin(a)*radius]});

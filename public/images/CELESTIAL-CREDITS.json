@@ -1,0 +1,71 @@
+[
+  {
+    "id": "andromeda",
+    "name": "Andromeda Galaxy",
+    "file": "images/andromeda.jpg",
+    "source": "https://science.nasa.gov/photojournal/amazing-andromeda-galaxy/",
+    "credit": "NASA/JPL-Caltech",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia08/pia08787/PIA08787.jpg?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "bf26f93c2709c1fad4bcd62471f7a2d283af623db227461eb6fbdcdd428552cb"
+  },
+  {
+    "id": "carina",
+    "name": "Cosmic Cliffs",
+    "file": "images/webb-cosmic-cliffs.png",
+    "source": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",
+    "credit": "NASA, ESA, CSA, STScI",
+    "retrieved": "2026-12-17",
+    "sha256": "4f7cfde15625d1aede4b37fb48a5ef72fabc0b278e3a11fb7a3b04d4acd07500"
+  },
+  {
+    "id": "horsehead",
+    "name": "Horsehead Nebula",
+    "file": "images/horsehead.png",
+    "source": "https://science.nasa.gov/asset/webb/horsehead-nebula-nircam-image/",
+    "credit": "NASA, ESA, CSA, Karl Misselt (University of Arizona), Alain Abergel (IAS, CNRS)",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2024/04/STScI-01HV4CG0EACM1MC07E10X19KNX.png?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "773fe100ed2175aaef5271554a9a2b52c56a3ae0205291cd1936dba9ea0007f5"
+  },
+  {
+    "id": "pillars",
+    "name": "Pillars of Creation",
+    "file": "images/pillars.png",
+    "source": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+    "credit": "NASA, ESA, CSA, STScI; image processing: Joseph DePasquale, Anton Koekemoer, Alyssa Pagan (STScI)",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2022/10/STScI-01GGF8H15VZ09MET9HFBRQX4S3.png?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "411eb3a097889f43b0497c48555b5e72de7fc0ce838d92ac03d562f5f6ba5377"
+  },
+  {
+    "id": "tarantula",
+    "name": "Tarantula Nebula",
+    "file": "images/tarantula.png",
+    "source": "https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/",
+    "credit": "NASA, ESA, CSA, STScI, Webb ERO Production Team",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2022/09/STScI-01GA76Q01D09HFEV174SVMQDMV.png?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "9a65963f75600fb172c5e8c4599babd43527a9005edf1613b0553775ae53d889"
+  },
+  {
+    "id": "crab",
+    "name": "Crab Nebula",
+    "file": "images/crab.png",
+    "source": "https://science.nasa.gov/asset/webb/crab-nebula-nircam-and-miri-image/",
+    "credit": "NASA, ESA, CSA, STScI, Tea Temim (Princeton University); image processing: Joseph DePasquale (STScI)",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2023/10/STScI-01HBBMF6GFYQG7ECGX1WD3W92B.png?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "95578b88f6b54a4d8e1253e7ab8c183f1e1466497c20590718eea98762f9f95d"
+  },
+  {
+    "id": "southern-ring",
+    "name": "Southern Ring Nebula",
+    "file": "images/southern-ring.png",
+    "source": "https://science.nasa.gov/asset/webb/southern-ring-nebula-nircam-image/",
+    "credit": "NASA, ESA, CSA, STScI",
+    "download": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2022/07/STScI-01G8GZQ3ZFJRD8YF8YZWMAXCE3.png?w=1280&fit=clip&h=960",
+    "retrieved": "2026-12-17",
+    "sha256": "040b716fa7ac1e8e58bfc6da03e15a007ab8c1c9bd94984e7ba378440773a3c6"
+  }
+]

@@ -1,4 +1,5 @@
-import {useMemo} from 'react';
+import {useMemo,useState} from 'react';
+import {nebulaLibrary,sectorBackgroundIndex,CelestialCredit} from './CelestialBackgrounds';
 import type {Genus,Classification} from './atlas';
 import './stellar-stream.css';
 
@@ -22,6 +23,8 @@ export function stellarLayout(genera:Genus[],seed:string){
  return {points:points.sort((a,b)=>a.depth-b.depth),height:Math.max(height,...points.map(p=>p.y+130)),centre};
 }
 export function StellarStream({genera,onSelect,mode,sectorId,dimmedIds}:Props){
+ const [backgroundOffset,setBackgroundOffset]=useState(0);
+ const background=nebulaLibrary[(sectorBackgroundIndex(sectorId)+backgroundOffset)%nebulaLibrary.length];
  const {points,height,centre}=useMemo(()=>stellarLayout(genera,sectorId),[genera,sectorId]);
  if(!genera.length)return <div className="empty-sector-map"><h2>No featured genus stars in this sector</h2><p>Search the reserve genus index below.</p></div>;
  const stream=Array.from({length:61},(_,i)=>{const y=i*height/60;return `${i?'L':'M'}${centre(y)} ${y}`}).join(' ');
@@ -32,7 +35,7 @@ export function StellarStream({genera,onSelect,mode,sectorId,dimmedIds}:Props){
     <filter id="association-glow"><feGaussianBlur stdDeviation="9"/></filter>
     <linearGradient id="stream-fade" x2="1" y2="1"><stop stopColor="#93c4d2" stopOpacity="0"/><stop offset=".4" stopColor="#93c4d2" stopOpacity=".12"/><stop offset="1" stopColor="#e3bd78" stopOpacity="0"/></linearGradient>
    </defs>
-   <image href={`${import.meta.env.BASE_URL}images/webb-cosmic-cliffs.png`} width="1280" height={height} preserveAspectRatio="xMidYMid slice" opacity=".17" aria-hidden="true"/>
+   <image href={`${import.meta.env.BASE_URL}${background.file}`} width="1280" height={height} preserveAspectRatio="xMidYMid slice" opacity=".17" aria-hidden="true"/>
    <path d={stream} stroke="url(#stream-fade)" strokeWidth="180" fill="none" filter="url(#association-glow)" aria-hidden="true"/>
    <path d={stream} stroke="#95bcc5" strokeOpacity=".13" strokeWidth="1" fill="none" strokeDasharray="2 13" aria-hidden="true"/>
    <g aria-hidden="true" opacity=".6">{Array.from({length:100},(_,i)=><circle key={i} cx={(i*719+137)%1280} cy={(i*317+83)%height} r={i%7===0?1.5:.65} fill="#bed2d5"/>)}</g>
@@ -46,6 +49,6 @@ export function StellarStream({genera,onSelect,mode,sectorId,dimmedIds}:Props){
    </g>)}
    <path d={`M40 95V40H155M1125 ${height-40}H1240V${height-95}`} fill="none" stroke="#cfac6b" strokeOpacity=".45"/>
   </svg></div>
-  <div className="association-caption"><span>STELLAR ASSOCIATION · {genera.length} SYSTEMS</span><p>Select a named star to enter its planetary system. Depth and distance are artistic.</p><a href="https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/" target="_blank" rel="noreferrer">Background: Webb / Cosmic Cliffs · NASA, ESA, CSA, STScI</a></div>
+  <div className="association-caption"><span>STELLAR ASSOCIATION · {genera.length} SYSTEMS</span><p>Select a named star to enter its planetary system. Depth and distance are artistic.</p><div className="nebula-library-controls"><CelestialCredit image={background}/><button type="button" className="nebula-next" onClick={()=>setBackgroundOffset(n=>(n+1)%nebulaLibrary.length)} aria-label="Show next nebula background">Next nebula <span aria-hidden="true">↗</span></button></div><span className="nebula-status" role="status">{background.name} · {((sectorBackgroundIndex(sectorId)+backgroundOffset)%nebulaLibrary.length)+1} / {nebulaLibrary.length}</span></div>
  </div>;
 }
