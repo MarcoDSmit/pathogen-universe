@@ -3,8 +3,7 @@ import type {KeyboardEvent} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,ChevronRight,Compass,FlaskConical,Gauge,HelpCircle,Info,Microscope,Orbit,Pause,Play,Rocket,Satellite,Search,Settings2,ShieldAlert,X} from 'lucide-react';
 import {antibioticName,Classification,Genus,groups,Organism,organisms,regimens,speciesShortName,syndromeName,Tab} from './atlas';
 import './style.css';
-import {getSkyPattern,getLabMotif} from './constellations';
-import {AtlasArtworkMap,hasDrawnConstellations} from './AtlasArtworkMap';
+import {StellarStream} from './StellarStream';
 import {splitFeaturedSpecies,sanfordCoverage,isMaldiClaimMatched,isManuallyFeatured,getEucastLabel,getEucastTriage} from './priorities';
 import {galaxies,getSectors,getClusters,getCluster,getClusterFor,getClusterOrganisms,countGalaxy,searchOrganisms,findOrganism} from './catalog';
 import sanford from './data/sanford.json';
@@ -117,72 +116,7 @@ function OrbitalSectorMap({mode,galaxy,onSelect,motion,speed}:{mode:Classificati
   </svg><p className="map-bottom-note">Select a sector to reveal the constellation map on a single page · {motion?'Sector motion follows your orbital setting':'Sector motion is paused'}{mode==='taxonomic'?' · Taxonomic assignments are provisional navigation metadata':''}</p></div>
 }
 
-function LabArtwork({sectorId,height}:{sectorId:string;height:number}){
- const motif=getLabMotif(sectorId);
- return <g className="lab-silhouette" transform={`translate(540 ${Math.min(height*.48,340)})`} aria-hidden="true">
-  {motif==='microscope'&&<>
-   <path d="M-115 -90 l75 -75 35 35 -55 55 35 37 q-45 45 -80 35 l-40 -25"/>
-   <path d="M-55 -165 l30 -29 65 67 -30 30 M-170 60 q12 -110 90 -70 M-130 80 H110 q55 0 55 35 H-170 Z M-45 80 V38 q95 18 120 -85"/>
-   <circle cx="75" cy="-60" r="31"/>
-  </>}
-  {motif==='maldi'&&<>
-   <path d="M-185 -75 h370 l40 140 h-450 Z M-145 -122 h290 l40 47 h-370 Z M-100 -40 h160 v48 h-160 Z"/>
-   <path d="M-95 -145 v-22 h190 v22 M120 -36 h55 M120 -16 h55 M-175 96 h350"/>
-   {Array.from({length:15},(_,i)=><circle key={i} cx={-75+(i%5)*30} cy={-28+Math.floor(i/5)*14} r="4"/>)}
-   <circle cx="155" cy="33" r="9"/>
-  </>}
-  {motif==='pcr'&&<>
-   <path d="M-180 65 h360 l28 40 h-416 Z M-170 15 l65 -155 h250 l65 155 Z M-100 -110 h200 l-20 85 h-160 Z"/>
-   <path d="M-120 40 h240 M-90 58 h180 M-155 80 h55 M-70 80 h55 M35 80 h55"/>
-  </>}
-  {motif==='petri'&&<>
-   <ellipse cx="0" cy="0" rx="205" ry="140"/><ellipse cx="0" cy="10" rx="180" ry="115"/>
-   {[[0,0],[65,-55],[-75,45],[105,35],[-95,-65],[25,80]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={12+i%3*7}/>)}
-  </>}
-  {motif==='pipette'&&<>
-   <path d="M-130 -125 l55 -55 85 85 -55 55 Z M-40 -95 l170 170 M-15 -115 l170 170 M115 55 l30 30 -27 48 -43 -39 M-125 -150 l20 -20"/>
-   <path d="M120 135 q-25 45 5 65 q30 -20 -5 -65"/>
-  </>}
-  {motif==='helix'&&<>
-   <path d="M-170 -160 C60 -80 -60 80 170 160 M170 -160 C-60 -80 60 80 -170 160"/>
-   {Array.from({length:7},(_,i)=>{const y=-135+i*45;const x=Math.sin((i/6)*Math.PI*2)*70;return <path key={i} d={`M${x-75} ${y} L${75-x} ${y}`} />})}
-  </>}
-  {motif==='other'&&<><path d="M0 -180 L155 -90 L155 90 L0 180 L-155 90 L-155 -90 Z"/><path d="M0 -180 V180 M-155 -90 L155 90 M155 -90 L-155 90"/></>}
- </g>
-}
-function GeneratedGenusMap({genera,onSelect,mode,sectorId,dimmedIds}:{genera:Genus[];onSelect:(id:string)=>void;mode:Classification;sectorId:string;dimmedIds:ReadonlySet<string>}){
- const pattern=getSkyPattern(genera.length,sectorId);
- if(genera.length===0)return <div className="empty-sector-map"><div className="empty-star"/><h2>No featured genus stars in this sector</h2><p>Its organisms are retained in the reserve genus index below, and individual species remain available through global search.</p></div>;
- const dense=genera.length>8;
- const cols=dense?(genera.length>50?7:genera.length>25?6:4):1;
- const rows=dense?Math.ceil(genera.length/cols):1;
- const mapHeight=dense?Math.max(690,rows*125+150):620;
- const points=genera.map((g,i)=>({g,x:dense?105+(i%cols)*(870/Math.max(1,cols-1)):pattern.points[i][0],y:dense?110+Math.floor(i/cols)*125:pattern.points[i][1]}));
- const selectedEdges=dense?Array.from({length:genera.length-1},(_,i)=>[i,i+1] as const).filter(([a,b])=>Math.floor(a/cols)===Math.floor(b/cols)) : pattern.edges;
- return <div className={`map-shell constellation-map mode-${mode} ${dense?'dense-map':''}`}>
-  <svg className="atlas-svg constellation-svg" viewBox={`0 0 1080 ${mapHeight}`} role="group" aria-label={`${pattern.name}, ${genera.length} genus stars on one continuous map`}><SVGDefs/>
-    <ellipse cx="545" cy={Math.min(mapHeight*.48,340)} rx="420" ry="190" fill="#6cacc1" opacity=".04" filter="url(#nebulaBlur)"/>
-    <LabArtwork sectorId={sectorId} height={mapHeight}/>
-    <g className="constellation-lines" aria-hidden="true">{selectedEdges.map(([a,b],i)=><path key={i} d={`M${points[a].x} ${points[a].y} L${points[b].x} ${points[b].y}`}/>)}</g>
-    {points.map(({g,x,y})=><g className={`genus-node ${dimmedIds.has(g.id)?'is-background':''}`} key={g.id} role="button" tabIndex={0} aria-label={`Explore ${g.name}`} onClick={()=>onSelect(g.id)} onKeyDown={makeKey(()=>onSelect(g.id))}>
-      <title>{g.name}</title>
-      <circle cx={x} cy={y} r={dense?24:50} fill="#f2bf78" opacity=".09" filter="url(#planetGlow)"/>
-      <circle cx={x} cy={y} r={dense?11:19} fill="url(#stellarSun)"/>
-      <circle cx={x} cy={y} r={dense?18:29} fill="none" className="stellar-ring" stroke="#f4c982" strokeDasharray="2 8" opacity=".55"/>
-      <circle cx={x} cy={y} r={dense?27:47} fill="transparent"/>
-      <text x={x} y={y+(dense?39:53)} className={`star-name ${dense?'star-name-dense':''}`} textAnchor="middle">{dense&&g.name.length>17?g.name.slice(0,16)+'…':g.name}</text>
-      {!dense&&<text x={x} y={y+71} className="sector-subtitle" textAnchor="middle">EXPLORE SYSTEM</text>}
-    </g>)}
-  </svg>
-  <div className="constellation-identity" aria-live="polite"><span>IMAGINED LABORATORY CONSTELLATION</span><strong>{pattern.name}</strong><small>{pattern.note}</small></div>
-  <p className="map-bottom-note">{genera.length} visible constellations on one map · Laboratory artwork is imaginative, not astronomical or taxonomic</p>
- </div>
-}
-
-function GenusMap({genera,onSelect,mode,sectorId,dimmedIds}:{genera:Genus[];onSelect:(id:string)=>void;mode:Classification;sectorId:string;dimmedIds:ReadonlySet<string>}){
-  if(mode==='clinical'&&hasDrawnConstellations(sectorId))return <AtlasArtworkMap genera={genera} sectorId={sectorId} onSelect={onSelect} dimmedIds={dimmedIds}/>;
-  return <GeneratedGenusMap genera={genera} onSelect={onSelect} mode={mode} sectorId={sectorId} dimmedIds={dimmedIds}/>;
-}
+function GenusMap(props:Parameters<typeof StellarStream>[0]){return <StellarStream {...props}/>;}
 
 function DecoOrb({x,y,r,paint,star=false}:{x:number;y:number;r:number;paint:string;star?:boolean}){
  const points=Array.from({length:star?16:10},(_,i)=>{const a=i*Math.PI*2/(star?16:10)-Math.PI/2;const radius=star&&i%2?r*.62:r;return [Math.cos(a)*radius,Math.sin(a)*radius]});

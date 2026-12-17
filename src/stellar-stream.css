@@ -1,0 +1,14 @@
+.stellar-association{margin:0 auto 30px;max-width:1400px;border-top:1px solid #d5b87933;background:#07131dd9;box-shadow:0 25px 90px #0005}
+.stellar-chart-scroll{overflow-x:auto;scrollbar-color:#506c78 #07131d}
+.stellar-chart{display:block;width:100%;min-width:880px;height:auto;background:linear-gradient(140deg,#07141e,#102331 48%,#07111d)}
+.association-star{cursor:pointer;outline:none}
+.association-name{font-family:inherit;font-size:19px;font-weight:600;fill:#f4ead5;paint-order:stroke;stroke:#07131d;stroke-width:7px;stroke-linejoin:round;letter-spacing:.3px}
+.association-target{stroke:transparent;stroke-width:1.5px}
+.association-star:hover .association-target,.association-star:focus .association-target{fill:#132c3be6;stroke:#d9bd80}
+.association-star:hover .association-name,.association-star:focus .association-name{fill:#ffe0a2}
+.association-star.is-background{opacity:.42}
+.association-caption{padding:22px 30px;background:#091822;border-top:1px solid #cfac6b29}
+.association-caption>span{font-size:11px;letter-spacing:3px;color:#d9bd80}
+.association-caption p{color:#c4d5dc;font-size:14px;margin:10px 0}
+.association-caption a{color:#99b6c4;font-size:11px;text-underline-offset:3px}
+@media(max-width:760px){.stellar-chart{min-width:780px}.association-caption{padding:18px}.association-name{font-size:21px}}

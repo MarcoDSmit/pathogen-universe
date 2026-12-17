@@ -34,3 +34,6 @@ Clinical content remains subject to human appraisal and approval. Deployment doe
 The original illustrated galaxies and orbital systems are restored. Art Deco facets give the central stars and organism planets a consistent treatment, while their positions follow orbits rather than a grid. The earlier cluster illustrations remain provisional pending selection of a new cluster design.
 
 The reference panel fills the viewport on desktop, with a persistent header and a separately scrolling body. Smaller screens use a bottom sheet. Clinical records and approval status are unchanged by visual changes.
+
+## Stellar associations
+Genus maps now use stable, irregular star positions along a sweeping stream. Full labels and keyboard focus targets have collision clearance; larger maps grow vertically and smaller screens can scroll the chart horizontally. Star size and shadow suggest artistic depth. Original galaxy illustrations and species orbits remain intact. Background imagery and usage provenance are recorded in public/images/WEBB-CREDITS.md.
